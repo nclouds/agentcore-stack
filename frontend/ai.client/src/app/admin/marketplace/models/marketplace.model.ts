@@ -474,7 +474,7 @@ export const PUBLISHER_KIND_LABELS: Record<PublisherKind, string> = {
 };
 
 export const PUBLISHER_KIND_HINTS: Record<PublisherKind, string> = {
-  institution: 'The university itself — for agents that speak for Boise State.',
+  institution: 'The organization itself — for agents that speak for ACHD.',
   department: 'A team or office, e.g. the Registrar or Communications & Marketing.',
   individual: 'A person. Auto-created from an author\'s display name on first submission.',
 };
