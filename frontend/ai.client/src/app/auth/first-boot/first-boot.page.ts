@@ -32,12 +32,12 @@ import { SystemService, FirstBootError } from '../../services/system.service';
         <div class="mb-8 flex justify-center">
           <img
             src="/img/logo-light.png"
-            alt="Logo"
-            class="size-16 dark:hidden">
+            alt="ACHD logo"
+            class="h-9 w-auto dark:hidden">
           <img
             src="/img/logo-dark.png"
-            alt="Logo"
-            class="hidden size-16 dark:block">
+            alt="ACHD logo"
+            class="hidden h-9 w-auto dark:block">
         </div>
 
         <div class="login-card rounded-2xl p-8">
