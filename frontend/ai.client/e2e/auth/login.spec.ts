@@ -12,7 +12,7 @@ test.describe('Login Page', () => {
     await page.goto('/auth/login');
 
     // Logo should be visible
-    const logo = page.locator('img[alt="Logo"]').first();
+    const logo = page.locator('img[alt="ACHD logo"]').first();
     await expect(logo).toBeVisible();
   });
 
