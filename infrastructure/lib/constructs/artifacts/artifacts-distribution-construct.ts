@@ -11,6 +11,8 @@ import { AppConfig, getResourceName } from '../../config';
 
 export interface ArtifactsDistributionConstructProps {
   config: AppConfig;
+  /** Optional AWS WAFv2 WebACL ARN (CLOUDFRONT scope, us-east-1). */
+  webAclId?: string;
   /** Render Lambda's Function URL (proxied by CloudFront via OAC). */
   renderFunctionUrl: lambda.IFunctionUrl;
   /** CSP `frame-ancestors` source list (space-separated). */
@@ -143,6 +145,7 @@ export class ArtifactsDistributionConstruct extends Construct {
       'ArtifactsDistribution',
       {
         comment: getResourceName(config, 'artifacts-cdn'),
+        ...(props.webAclId ? { webAclId: props.webAclId } : {}),
         minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
         defaultBehavior: {
           origin: origins.FunctionUrlOrigin.withOriginAccessControl(

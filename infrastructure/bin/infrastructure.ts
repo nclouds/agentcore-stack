@@ -2,6 +2,7 @@
 import * as cdk from 'aws-cdk-lib/core';
 
 import { PlatformStack } from '../lib/platform-stack';
+import { CloudFrontWafStack } from '../lib/cloudfront-waf-stack';
 import { loadConfig, getStackEnv } from '../lib/config';
 
 const app = new cdk.App();
@@ -29,6 +30,13 @@ const env = getStackEnv(config);
 // the constructor already populated, without using forward
 // declarations or two-phase init for the typed surface.
 // ============================================================
+// Standalone us-east-1 CloudFront WAF stack (deployed independently via cloudfront-waf.yml)
+new CloudFrontWafStack(app, `${config.projectPrefix}-CloudFrontWafStack`, {
+  config,
+  env: { account: config.awsAccount, region: 'us-east-1' },
+  description: `${config.projectPrefix} CloudFront WAFv2 Stack (us-east-1)`,
+});
+
 const platform = new PlatformStack(app, `${config.projectPrefix}-PlatformStack`, {
   config,
   env,
