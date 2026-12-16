@@ -72,7 +72,7 @@ export interface UserMenuLinkModalData {
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     .dialog-backdrop {

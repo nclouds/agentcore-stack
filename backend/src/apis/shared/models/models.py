@@ -191,6 +191,11 @@ class ManagedModelCreate(BaseModel):
         description="Price per million tokens read from cache (Bedrock only, ~90% discount)"
     )
     knowledge_cutoff_date: Optional[str] = Field(None, alias="knowledgeCutoffDate")
+    description: Optional[str] = Field(
+        None,
+        max_length=200,
+        description="Plain-language blurb shown under the model name in the user-facing picker",
+    )
     supports_caching: Optional[bool] = Field(
         None,
         alias="supportsCaching",
@@ -279,6 +284,11 @@ class ManagedModelUpdate(BaseModel):
         description="Price per million tokens read from cache (Bedrock only, ~90% discount)"
     )
     knowledge_cutoff_date: Optional[str] = Field(None, alias="knowledgeCutoffDate")
+    description: Optional[str] = Field(
+        None,
+        max_length=200,
+        description="Plain-language blurb shown under the model name in the user-facing picker",
+    )
     supports_caching: Optional[bool] = Field(
         None,
         alias="supportsCaching",
@@ -369,6 +379,11 @@ class ManagedModel(BaseModel):
         description="Price per million tokens read from cache (Bedrock only, ~90% discount)"
     )
     knowledge_cutoff_date: Optional[str] = Field(None, alias="knowledgeCutoffDate")
+    description: Optional[str] = Field(
+        None,
+        max_length=200,
+        description="Plain-language blurb shown under the model name in the user-facing picker",
+    )
     supports_caching: bool = Field(
         True,
         alias="supportsCaching",

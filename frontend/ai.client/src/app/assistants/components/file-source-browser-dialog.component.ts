@@ -117,7 +117,7 @@ type ConnectPhase = 'initiating' | 'awaiting';
   },
   templateUrl: './file-source-browser-dialog.component.html',
   styles: `
-    @import 'tailwindcss';
+    @reference "../../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
 

@@ -58,7 +58,7 @@ export interface WebSourceDialogData {
   },
   templateUrl: './web-source-dialog.component.html',
   styles: `
-    @import 'tailwindcss';
+    @reference "../../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
 

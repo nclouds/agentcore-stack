@@ -107,6 +107,8 @@ export interface ManagedModel {
   cacheReadPricePerMillionTokens?: number | null;
   /** Knowledge cutoff date for the model */
   knowledgeCutoffDate?: string | null;
+  /** Plain-language blurb shown under the name in the user-facing picker */
+  description?: string | null;
   /** Whether this model supports prompt caching (Bedrock only) */
   supportsCaching: boolean;
   /** Whether this is the default model for new sessions */
@@ -178,6 +180,8 @@ export interface ManagedModelFormData {
   cacheReadPricePerMillionTokens?: number | null;
   /** Knowledge cutoff date for the model */
   knowledgeCutoffDate?: string | null;
+  /** Plain-language blurb shown under the name in the user-facing picker */
+  description?: string | null;
   /** Whether this model supports prompt caching (Bedrock only) */
   supportsCaching?: boolean;
   /** Whether this is the default model for new sessions */

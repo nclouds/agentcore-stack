@@ -231,6 +231,7 @@ interface ModelFormGroup {
   cacheWritePricePerMillionTokens: FormControl<number | null>;
   cacheReadPricePerMillionTokens: FormControl<number | null>;
   knowledgeCutoffDate: FormControl<string | null>;
+  description: FormControl<string>;
   supportsCaching: FormControl<boolean>;
   mantleApiMode: FormControl<MantleApiMode>;
   mantleRegion: FormControl<string>;
@@ -329,6 +330,7 @@ export class ModelFormPage implements OnInit {
     cacheWritePricePerMillionTokens: this.fb.control<number | null>(null, { validators: [Validators.min(0)] }),
     cacheReadPricePerMillionTokens: this.fb.control<number | null>(null, { validators: [Validators.min(0)] }),
     knowledgeCutoffDate: this.fb.control<string | null>(null),
+    description: this.fb.control('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
     supportsCaching: this.fb.control(false, { nonNullable: true }),
     mantleApiMode: this.fb.control<MantleApiMode>('chat', { nonNullable: true }),
     mantleRegion: this.fb.control('', { nonNullable: true }),
@@ -843,6 +845,7 @@ export class ModelFormPage implements OnInit {
         cacheWritePricePerMillionTokens: model.cacheWritePricePerMillionTokens ?? null,
         cacheReadPricePerMillionTokens: model.cacheReadPricePerMillionTokens ?? null,
         knowledgeCutoffDate: model.knowledgeCutoffDate,
+        description: model.description ?? '',
         supportsCaching: model.supportsCaching ?? true,
         mantleApiMode: this.coerceMantleApiMode(model.apiMode),
         mantleRegion: model.region ?? '',
@@ -987,6 +990,7 @@ export class ModelFormPage implements OnInit {
         cacheWritePricePerMillionTokens: v.cacheWritePricePerMillionTokens,
         cacheReadPricePerMillionTokens: v.cacheReadPricePerMillionTokens,
         knowledgeCutoffDate: v.knowledgeCutoffDate,
+        description: v.description.trim(),
         supportsCaching: v.supportsCaching,
         // Only meaningful for Mantle; null elsewhere so the backend stores
         // nothing for other providers. An empty region means "app's region".

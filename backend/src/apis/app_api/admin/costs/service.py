@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 
 from apis.shared.storage.dynamodb_storage import DynamoDBStorage
+from apis.shared.users.repository import UserRepository
 from .models import (
     TopUserCost,
     TopSessionCost,
@@ -29,7 +30,11 @@ logger = logging.getLogger(__name__)
 class AdminCostService:
     """Service for admin cost dashboard operations."""
 
-    def __init__(self, storage: Optional[DynamoDBStorage] = None):
+    def __init__(
+        self,
+        storage: Optional[DynamoDBStorage] = None,
+        user_repo: Optional[UserRepository] = None,
+    ):
         """
         Initialize the admin cost service.
 
@@ -38,6 +43,7 @@ class AdminCostService:
                      a new instance will be created.
         """
         self.storage = storage or DynamoDBStorage()
+        self.user_repo = user_repo or UserRepository()
 
     def _get_current_period(self) -> str:
         """Get the current month period in YYYY-MM format."""
@@ -107,13 +113,16 @@ class AdminCostService:
 
             result = []
             for user_data in users_data:
+                user_id = user_data.get("userId", "")
+                # ponytail: one GetItem per row; switch to BatchGetItem if the list gets slow
+                profile = await self.user_repo.get_user(user_id) if user_id else None
                 result.append(TopUserCost(
-                    user_id=user_data.get("userId", ""),
+                    user_id=user_id,
                     total_cost=user_data.get("totalCost", 0.0),
                     total_requests=user_data.get("totalRequests", 0),
                     last_updated=user_data.get("lastUpdated", ""),
-                    # TODO: Enrich with email, tier info from user service
-                    email=None,
+                    email=profile.email if profile else None,
+                    # TODO: Enrich with tier info
                     tier_name=None,
                     quota_limit=None,
                     quota_percentage=None

@@ -274,45 +274,104 @@ html.dark body {
 }
 
 @theme {
-    --font-sans: 'InterVariable', sans-serif;
-    --font-sans--font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    /* ACHD Style Guide. Font: Montserrat. Hex values are sampled from the Figma
+       colour sheet's swatches (its printed hex labels are placeholders).
 
-    /* Primary color scale - #0033a0 */
-    --color-primary-50: oklch(from #0033a0 calc(l + 0.4) c h);
-    --color-primary-100: oklch(from #0033a0 calc(l + 0.35) c h);
-    --color-primary-200: oklch(from #0033a0 calc(l + 0.3) c h);
-    --color-primary-300: oklch(from #0033a0 calc(l + 0.2) c h);
-    --color-primary-400: oklch(from #0033a0 calc(l + 0.1) c h);
-    --color-primary-500: #0033a0;
-    --color-primary-600: oklch(from #0033a0 calc(l - 0.1) c h);
-    --color-primary-700: oklch(from #0033a0 calc(l - 0.15) c h);
-    --color-primary-800: oklch(from #0033a0 calc(l - 0.2) c h);
-    --color-primary-900: oklch(from #0033a0 calc(l - 0.25) c h);
-    --color-primary-950: oklch(from #0033a0 calc(l - 0.3) c h);
+       The app puts white text on blue-600 / primary-500 / red-600 and uses those
+       shades as text on white, so they are bound to the ACHD step that clears
+       WCAG AA (4.5:1) rather than the same-numbered step. ACHD Primary Blue 500
+       (#27AAE1) is only 2.65:1 on white. */
+    --font-sans: 'Montserrat', 'InterVariable', sans-serif;
 
-    /* Secondary color scale - #d64309 */
-    --color-secondary-50: oklch(from #d64309 calc(l + 0.4) c h);
-    --color-secondary-100: oklch(from #d64309 calc(l + 0.35) c h);
-    --color-secondary-200: oklch(from #d64309 calc(l + 0.3) c h);
-    --color-secondary-300: oklch(from #d64309 calc(l + 0.2) c h);
-    --color-secondary-400: oklch(from #d64309 calc(l + 0.1) c h);
-    --color-secondary-500: #d64309;
-    --color-secondary-600: oklch(from #d64309 calc(l - 0.1) c h);
-    --color-secondary-700: oklch(from #d64309 calc(l - 0.15) c h);
-    --color-secondary-800: oklch(from #d64309 calc(l - 0.2) c h);
-    --color-secondary-900: oklch(from #d64309 calc(l - 0.25) c h);
-    --color-secondary-950: oklch(from #d64309 calc(l - 0.3) c h);
+    /* Gray */
+    --color-gray-50: #F9FAFB;
+    --color-gray-100: #F2F4F7;
+    --color-gray-200: #EAECF0;
+    --color-gray-300: #D0D5DD;
+    --color-gray-400: #98A2B3;
+    --color-gray-500: #667085;
+    --color-gray-600: #475467;
+    --color-gray-700: #344054;
+    --color-gray-800: #1D2939;
+    --color-gray-900: #101828;
+    --color-gray-950: #0C111D;
 
-    /* Tertiary color scale - #0072ce */
-    --color-tertiary-50: oklch(from #0072ce calc(l + 0.4) c h);
-    --color-tertiary-100: oklch(from #0072ce calc(l + 0.35) c h);
-    --color-tertiary-200: oklch(from #0072ce calc(l + 0.3) c h);
-    --color-tertiary-300: oklch(from #0072ce calc(l + 0.2) c h);
-    --color-tertiary-400: oklch(from #0072ce calc(l + 0.1) c h);
-    --color-tertiary-500: #0072ce;
-    --color-tertiary-600: oklch(from #0072ce calc(l - 0.1) c h);
-    --color-tertiary-700: oklch(from #0072ce calc(l - 0.15) c h);
-    --color-tertiary-800: oklch(from #0072ce calc(l - 0.2) c h);
-    --color-tertiary-900: oklch(from #0072ce calc(l - 0.25) c h);
-    --color-tertiary-950: oklch(from #0072ce calc(l - 0.3) c h);
+    /* Blue = ACHD Primary Blue. 50-400 exact; 500/600/700 = ACHD 600/800/900. */
+    --color-blue-50: #E9F7FC;
+    --color-blue-100: #BEE6F6;
+    --color-blue-200: #93D5F0;
+    --color-blue-300: #68C4EA;
+    --color-blue-400: #3DB3E4;
+    --color-blue-500: #2399CB;
+    --color-blue-600: #1B779E;
+    --color-blue-700: #176687;
+    --color-blue-800: oklch(from #176687 calc(l - 0.06) c h);
+    --color-blue-900: oklch(from #176687 calc(l - 0.12) c h);
+    --color-blue-950: oklch(from #176687 calc(l - 0.18) c h);
+
+    /* Primary = ACHD Primary Blue, with 500 as the white-text button shade. */
+    --color-primary-50: #E9F7FC;
+    --color-primary-100: #BEE6F6;
+    --color-primary-200: #93D5F0;
+    --color-primary-300: #68C4EA;
+    --color-primary-400: #3DB3E4;
+    --color-primary-500: #1B779E;
+    --color-primary-600: #176687;
+    --color-primary-700: oklch(from #176687 calc(l - 0.06) c h);
+    --color-primary-800: oklch(from #176687 calc(l - 0.12) c h);
+    --color-primary-900: oklch(from #176687 calc(l - 0.18) c h);
+    --color-primary-950: oklch(from #176687 calc(l - 0.24) c h);
+
+    /* Secondary = ACHD Secondary Dark Blue */
+    --color-secondary-50: #E8ECF1;
+    --color-secondary-100: #B9C7D6;
+    --color-secondary-200: #8AA2BB;
+    --color-secondary-300: #5B7DA0;
+    --color-secondary-400: #2C5885;
+    --color-secondary-500: #144577;
+    --color-secondary-600: #123E6B;
+    --color-secondary-700: #10375F;
+    --color-secondary-800: #0E3053;
+    --color-secondary-900: #0C2947;
+    --color-secondary-950: oklch(from #0C2947 calc(l - 0.05) c h);
+
+    /* Tertiary = ACHD Secondary Turquoise */
+    --color-tertiary-50: #E8F4F3;
+    --color-tertiary-100: #B9DFDB;
+    --color-tertiary-200: #8AC9C3;
+    --color-tertiary-300: #5BB3AA;
+    --color-tertiary-400: #2C9E92;
+    --color-tertiary-500: #149386;
+    --color-tertiary-600: #128479;
+    --color-tertiary-700: #10766B;
+    --color-tertiary-800: #0E675E;
+    --color-tertiary-900: #0C5850;
+    --color-tertiary-950: oklch(from #0C5850 calc(l - 0.05) c h);
+
+    /* Orange = ACHD Turquoise. The upstream app uses orange-* as its accent;
+       remapped here so no orange ships. Warnings use amber, not orange. */
+    --color-orange-50: var(--color-tertiary-50);
+    --color-orange-100: var(--color-tertiary-100);
+    --color-orange-200: var(--color-tertiary-200);
+    --color-orange-300: var(--color-tertiary-300);
+    --color-orange-400: var(--color-tertiary-400);
+    --color-orange-500: var(--color-tertiary-500);
+    --color-orange-600: var(--color-tertiary-600);
+    --color-orange-700: var(--color-tertiary-700);
+    --color-orange-800: var(--color-tertiary-800);
+    --color-orange-900: var(--color-tertiary-900);
+    --color-orange-950: var(--color-tertiary-950);
+
+    /* Red = ACHD Error. 50-400 exact; 500-800 = ACHD 600-900. */
+    --color-red-50: #FDEEEE;
+    --color-red-100: #FACBCB;
+    --color-red-200: #F6A9A9;
+    --color-red-300: #F28686;
+    --color-red-400: #EF6363;
+    --color-red-500: #D54A4A;
+    --color-red-600: #BE4242;
+    --color-red-700: #A63939;
+    --color-red-800: #8E3131;
+    --color-red-900: oklch(from #8E3131 calc(l - 0.07) c h);
+    --color-red-950: oklch(from #8E3131 calc(l - 0.14) c h);
 }
