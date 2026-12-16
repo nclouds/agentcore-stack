@@ -109,3 +109,29 @@ aws cloudformation delete-stack --stack-name {prefix}-FrontendStack
 ```
 
 Then deploy the new single stack and restore data (`scripts/restore-data/`).
+
+## AWS WAFv2 & Rate Limiting
+
+All external endpoints (ALB, webhooks, and CloudFront distributions for SPA, MCP Sandbox, and Artifacts) are protected by AWS WAFv2 (`WafConstruct`):
+
+- **Regional WebACL (`REGIONAL`)**: Attached to the Application Load Balancer (App API, Inference API, and `/webhooks/*` / `/api/webhooks/*`) inside `PlatformStack` when `CDK_WAF_ENABLED=true` (default).
+- **CloudFront WebACL (`CLOUDFRONT`)**: Deployed independently in `us-east-1` via `{prefix}-CloudFrontWafStack` (`.github/workflows/cloudfront-waf.yml`). Once deployed, set its `CloudFrontWebAclArn` output as `CDK_WAF_CLOUDFRONT_ARN` so `PlatformStack` attaches it to all three CloudFront distributions (SPA, MCP Sandbox, Artifacts) without cross-region CloudFormation dependencies or changes to `PlatformStack` deployment scripts.
+- **Rules**:
+  - Optional IP Allowlist / Blocklist (`CfnIPSet`)
+  - Dedicated IP-based rate limiting for webhook paths (`/webhooks/`, `/api/webhooks/`)
+  - General IP-based rate limiting for all other external traffic
+  - AWS Managed Rules: `AWSManagedRulesAmazonIpReputationList`, `AWSManagedRulesKnownBadInputsRuleSet`, `AWSManagedRulesCommonRuleSet` (with `SizeRestrictions_BODY` set to `COUNT` to avoid blocking large LLM prompts or webhook payloads)
+  - CloudWatch Logs (`aws-waf-logs-*`)
+
+### GitHub Actions Environment Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `CDK_WAF_ENABLED` | `true` | Enable or disable the Regional AWS WAFv2 (`true` / `false`). |
+| `CDK_WAF_CLOUDFRONT_ARN` | _(unset)_ | ARN of the `us-east-1` CloudFront WebACL (output from `CloudFrontWafStack`) to attach to the 3 CloudFront distributions. |
+| `CDK_WAF_MODE` | `BLOCK` | `BLOCK` to enforce rules, `COUNT` to log without blocking (recommended for initial rollout). |
+| `CDK_WAF_RATE_LIMIT` | `2000` | Max requests per 5-minute window per IP for general traffic. |
+| `CDK_WAF_WEBHOOK_RATE_LIMIT` | `300` | Max requests per 5-minute window per IP for `/webhooks/*` and `/api/webhooks/*`. |
+| `CDK_WAF_IP_ALLOWLIST` | _(unset)_ | Comma-separated IPv4 CIDRs to allowlist (e.g. `203.0.113.0/24,198.51.100.5/32`). |
+| `CDK_WAF_IP_BLOCKLIST` | _(unset)_ | Comma-separated IPv4 CIDRs to blocklist. |
+| `CDK_WAF_ENABLE_LOGGING` | `true` | Enable CloudWatch Logs for WAF (`true` / `false`). |

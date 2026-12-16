@@ -84,6 +84,11 @@ export interface AppConfig {
    * AppConfig by hand does not have to know this feature exists.
    */
   tokenExchange?: TokenExchangeConfig;
+  /**
+   * Optional AWS WAFv2 configuration for all external endpoints (ALB + CloudFront).
+   * When omitted in hand-constructed AppConfig, defaults are applied by WafConstruct.
+   */
+  waf?: WafConfig;
   appVersion: string;
   tags: { [key: string]: string };
 }
@@ -354,6 +359,28 @@ export interface TokenExchangeConfig {
   url: string;
   /** client_id this deployment authenticates as. */
   clientId: string;
+}
+
+/**
+ * AWS WAFv2 configuration for external endpoints (ALB and CloudFront).
+ */
+export interface WafConfig {
+  /** Whether AWS WAFv2 is enabled for the regional ALB. Default: true. */
+  enabled: boolean;
+  /** Optional ARN of an external us-east-1 CLOUDFRONT-scoped WebACL (from CloudFrontWafStack) to attach to CloudFront distributions. */
+  cloudfrontWebAclArn?: string;
+  /** Rule action mode: 'BLOCK' enforces rules, 'COUNT' logs without blocking. Default: 'BLOCK'. */
+  mode: 'BLOCK' | 'COUNT';
+  /** Max requests per 5-minute window per IP for general traffic. Default: 2000. */
+  rateLimitPer5Min: number;
+  /** Max requests per 5-minute window per IP for webhook paths. Default: 300. */
+  webhookRateLimitPer5Min: number;
+  /** Optional CIDRs to allowlist (bypass rate limiting and managed rules). */
+  ipAllowlist?: string[];
+  /** Optional CIDRs to blocklist. */
+  ipBlocklist?: string[];
+  /** Enable WAF logging to CloudWatch Logs. Default: true. */
+  enableLogging: boolean;
 }
 
 /**
@@ -666,6 +693,36 @@ export function loadConfig(scope: cdk.App): AppConfig {
           clientId: tokenExchangeClientId,
         }
       : undefined,
+    waf: (() => {
+      const wafCtx = scope.node.tryGetContext('waf') || {};
+      const enabledRaw = process.env.CDK_WAF_ENABLED ?? wafCtx.enabled;
+      const enabled = enabledRaw === undefined ? true : String(enabledRaw).toLowerCase() !== 'false';
+      const cloudfrontWebAclArn =
+        (process.env.CDK_WAF_CLOUDFRONT_ARN || wafCtx.cloudfrontWebAclArn || '').trim() || undefined;
+      const modeRaw = (process.env.CDK_WAF_MODE || wafCtx.mode || 'BLOCK').toUpperCase();
+      const mode: 'BLOCK' | 'COUNT' = modeRaw === 'COUNT' ? 'COUNT' : 'BLOCK';
+      const rateLimitPer5Min = Number(process.env.CDK_WAF_RATE_LIMIT ?? wafCtx.rateLimitPer5Min ?? 2000);
+      const webhookRateLimitPer5Min = Number(process.env.CDK_WAF_WEBHOOK_RATE_LIMIT ?? wafCtx.webhookRateLimitPer5Min ?? 300);
+      const allowlistRaw = process.env.CDK_WAF_IP_ALLOWLIST ?? wafCtx.ipAllowlist;
+      const blocklistRaw = process.env.CDK_WAF_IP_BLOCKLIST ?? wafCtx.ipBlocklist;
+      const parseCidrs = (val: unknown): string[] | undefined => {
+        if (!val) return undefined;
+        const list = Array.isArray(val) ? val : String(val).split(',').map((s) => s.trim()).filter(Boolean);
+        return list.length > 0 ? list : undefined;
+      };
+      const loggingRaw = process.env.CDK_WAF_ENABLE_LOGGING ?? wafCtx.enableLogging;
+      const enableLogging = loggingRaw === undefined ? true : String(loggingRaw).toLowerCase() !== 'false';
+      return {
+        enabled,
+        cloudfrontWebAclArn,
+        mode,
+        rateLimitPer5Min: Number.isFinite(rateLimitPer5Min) && rateLimitPer5Min > 0 ? rateLimitPer5Min : 2000,
+        webhookRateLimitPer5Min: Number.isFinite(webhookRateLimitPer5Min) && webhookRateLimitPer5Min > 0 ? webhookRateLimitPer5Min : 300,
+        ipAllowlist: parseCidrs(allowlistRaw),
+        ipBlocklist: parseCidrs(blocklistRaw),
+        enableLogging,
+      };
+    })(),
     tags: {
       ...(scope.node.tryGetContext('tags') || {}),
     },

@@ -17,6 +17,8 @@ import {
 
 export interface SpaDistributionConstructProps {
   config: AppConfig;
+  /** Optional AWS WAFv2 WebACL ARN (CLOUDFRONT scope, us-east-1). */
+  webAclId?: string;
   /** SPA static-asset bucket (default origin). */
   bucket: s3.IBucket;
   /**
@@ -276,7 +278,10 @@ function handler(event) {
     this.distribution = new cloudfront.Distribution(
       this,
       'FrontendDistribution',
-      distributionProps,
+      {
+        ...distributionProps,
+        ...(props.webAclId ? { webAclId: props.webAclId } : {}),
+      },
     );
 
     // Update the S3 bucket policy to allow CloudFront OAC access.

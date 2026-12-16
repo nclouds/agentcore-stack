@@ -86,6 +86,9 @@ import { RagCorsUpdaterConstruct } from './constructs/spa/rag-cors-updater-const
 // Zones
 import { AlbDnsConstruct } from './constructs/zones/alb-dns-construct';
 
+// WAF
+import { WafConstruct } from './constructs/waf/waf-construct';
+
 // Compute constructs (absorbed from the old BackendStack in Phase 7
 // exists). After the collapse, all resources — data, edge,
 // AgentCore, compute — live in this one stack.
@@ -273,6 +276,24 @@ export class PlatformStack extends cdk.Stack {
     this.alb = alb.alb;
     this.albListener = alb.albListener;
     this.albSecurityGroup = alb.albSecurityGroup;
+
+    const wafEnabled = config.waf?.enabled !== false;
+    if (wafEnabled) {
+      new WafConstruct(this, 'RegionalWaf', {
+        config,
+        scope: 'REGIONAL',
+        albArn: this.alb.loadBalancerArn,
+      });
+    }
+
+    const cloudfrontWebAclArn =
+      config.waf?.cloudfrontWebAclArn ??
+      (wafEnabled && config.awsRegion === 'us-east-1'
+        ? new WafConstruct(this, 'CloudFrontWaf', {
+            config,
+            scope: 'CLOUDFRONT',
+          }).webAclArn
+        : undefined);
 
     const ecsCluster = new EcsClusterConstruct(this, 'EcsCluster', {
       config,
@@ -573,6 +594,7 @@ export class PlatformStack extends cdk.Stack {
         config,
         renderFunctionUrl: artifactRenderLambda.functionUrl,
         frameAncestors: this.artifactsFrameAncestors,
+        webAclId: cloudfrontWebAclArn,
       },
     );
     this.artifactsOriginUrl = artifactsDistribution.originUrl;
@@ -644,7 +666,11 @@ export class PlatformStack extends cdk.Stack {
     const mcpSandboxDist = new McpSandboxDistributionConstruct(
       this,
       'McpSandboxDistribution',
-      { config, bucket: this.mcpSandboxBucket },
+      {
+        config,
+        bucket: this.mcpSandboxBucket,
+        webAclId: cloudfrontWebAclArn,
+      },
     );
     this.mcpSandboxDistribution = mcpSandboxDist.distribution;
     this.mcpSandboxProxyOrigin = mcpSandboxDist.proxyOrigin;
@@ -677,6 +703,7 @@ export class PlatformStack extends cdk.Stack {
       bucket: this.spaBucket,
       appApiUrl: this._albDns.albUrl,
       mcpSandboxOrigin: this.mcpSandboxProxyOrigin,
+      webAclId: cloudfrontWebAclArn,
     });
     this.spaDistribution = spaDist.distribution;
     this.spaDistributionDomainName = spaDist.distributionDomainName;

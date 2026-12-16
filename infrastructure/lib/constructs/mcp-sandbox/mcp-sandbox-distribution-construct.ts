@@ -95,6 +95,8 @@ export interface McpSandboxDistributionConstructProps {
   config: AppConfig;
   /** Bucket holding `proxy.html` + `proxy.js` (default origin). */
   bucket: s3.IBucket;
+  /** Optional AWS WAFv2 WebACL ARN (CLOUDFRONT scope, us-east-1). */
+  webAclId?: string;
 }
 
 /**
@@ -252,7 +254,10 @@ export class McpSandboxDistributionConstruct extends Construct {
     this.distribution = new cloudfront.Distribution(
       this,
       'McpSandboxDistribution',
-      distributionProps,
+      {
+        ...distributionProps,
+        ...(props.webAclId ? { webAclId: props.webAclId } : {}),
+      },
     );
 
     if (useCustomDomain && config.manageDnsRecords) {
