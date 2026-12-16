@@ -3,7 +3,7 @@
    system. Class names are component-scoped (Emulated view encapsulation)
    so they don't collide with the login page's identical names. */
 
-@import "tailwindcss";
+@reference "../../../styles.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

@@ -6,6 +6,7 @@ tier usage (placeholder), daily trends, and the dashboard aggregator.
 
 import pytest
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from unittest.mock import patch, AsyncMock
 
 from apis.app_api.admin.costs.service import AdminCostService
@@ -22,8 +23,15 @@ from apis.app_api.admin.costs.models import (
 
 
 @pytest.fixture
-def service(mock_storage):
-    return AdminCostService(storage=mock_storage)
+def mock_user_repo():
+    repo = AsyncMock()
+    repo.get_user.return_value = None
+    return repo
+
+
+@pytest.fixture
+def service(mock_storage, mock_user_repo):
+    return AdminCostService(storage=mock_storage, user_repo=mock_user_repo)
 
 
 # ── _get_period_date_range ───────────────────────────────────────────────────
@@ -78,6 +86,16 @@ class TestGetTopUsers:
         assert result[0].total_requests == 50
         assert result[1].user_id == "user-2"
         assert result[1].total_cost == 75.5
+
+    @pytest.mark.asyncio
+    async def test_email_comes_from_user_profile(self, service, mock_storage, mock_user_repo):
+        mock_storage.get_top_users_by_cost.return_value = [
+            {"userId": "u1", "totalCost": 10.0, "totalRequests": 5, "lastUpdated": ""},
+        ]
+        mock_user_repo.get_user.return_value = SimpleNamespace(email="a@example.org")
+        result = await service.get_top_users(period="2025-01")
+        assert result[0].email == "a@example.org"
+        mock_user_repo.get_user.assert_awaited_once_with("u1")
 
     @pytest.mark.asyncio
     async def test_enrichment_fields_are_none(self, service, mock_storage):

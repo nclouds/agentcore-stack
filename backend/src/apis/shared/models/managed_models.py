@@ -244,6 +244,7 @@ async def _create_managed_model_cloud(model_data: ManagedModelCreate, table_name
         cache_write_price_per_million_tokens=model_data.cache_write_price_per_million_tokens,
         cache_read_price_per_million_tokens=model_data.cache_read_price_per_million_tokens,
         knowledge_cutoff_date=model_data.knowledge_cutoff_date,
+        description=model_data.description,
         supports_caching=_resolve_supports_caching(model_data.supports_caching, model_data.provider),
         is_default=model_data.is_default,
         mantle_api_mode=_resolve_mantle_api_mode(model_data.mantle_api_mode, model_data.provider),
@@ -286,6 +287,8 @@ async def _create_managed_model_cloud(model_data: ManagedModelCreate, table_name
         item['cacheReadPricePerMillionTokens'] = model_data.cache_read_price_per_million_tokens
     if model_data.knowledge_cutoff_date is not None:
         item['knowledgeCutoffDate'] = model_data.knowledge_cutoff_date
+    if model_data.description is not None:
+        item['description'] = model_data.description
     resolved_api_mode = _resolve_mantle_api_mode(model_data.mantle_api_mode, model_data.provider)
     if resolved_api_mode is not None:
         item['apiMode'] = resolved_api_mode

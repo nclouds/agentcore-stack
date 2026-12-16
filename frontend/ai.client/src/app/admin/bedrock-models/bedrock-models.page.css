@@ -1,5 +1,5 @@
 /* Page-specific styles for Bedrock Models page */
-@import "tailwindcss";
+@reference "../../../styles.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

@@ -111,7 +111,7 @@ export type DeleteModelDialogResult = true | undefined;
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
 

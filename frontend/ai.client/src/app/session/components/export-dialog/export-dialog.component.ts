@@ -309,7 +309,7 @@ const FORMAT_LABELS: Record<ExportFormat, string> = {
     </div>
   `,
   styles: `
-    @import 'tailwindcss';
+    @reference "../../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     .dialog-backdrop {

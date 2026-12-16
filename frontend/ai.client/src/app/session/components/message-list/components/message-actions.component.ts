@@ -76,7 +76,7 @@ import { TooltipDirective } from '../../../../components/tooltip';
     </div>
   `,
   styles: `
-    @import 'tailwindcss';
+    @reference "../../../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     :host {

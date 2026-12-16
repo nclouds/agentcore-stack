@@ -210,7 +210,7 @@ interface GrantRow {
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
     .dialog-backdrop { animation: backdrop-fade-in 200ms ease-out; }
     @keyframes backdrop-fade-in { from { opacity: 0; } to { opacity: 1; } }

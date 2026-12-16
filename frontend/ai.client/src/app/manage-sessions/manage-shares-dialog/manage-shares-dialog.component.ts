@@ -179,7 +179,7 @@ export interface ManageSharesDialogData {
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     .dialog-backdrop {

@@ -484,7 +484,7 @@ export type ShareAgentDialogResult = { action: 'shared' } | undefined;
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
 

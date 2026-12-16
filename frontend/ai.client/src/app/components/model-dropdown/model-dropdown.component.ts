@@ -55,7 +55,7 @@ import { ManagedModel } from '../../admin/manage-models/models/managed-model.mod
           cdkMenu
           (closed)="onMenuClosed()"
           (opened)="onMenuOpened()"
-          class="w-64 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-hidden dark:bg-gray-800 dark:ring-white/10 animate-in fade-in slide-in-from-top-1 duration-200"
+          class="w-80 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-hidden dark:bg-gray-800 dark:ring-white/10 animate-in fade-in slide-in-from-top-1 duration-200"
           role="menu"
           aria-orientation="vertical"
         >
@@ -94,7 +94,10 @@ import { ManagedModel } from '../../admin/manage-models/models/managed-model.mod
                 >
                   <div class="min-w-0 text-left">
                     <div class="truncate font-medium">{{ model.modelName }}</div>
-                    <div class="truncate text-xs text-gray-500 dark:text-gray-400">{{ model.providerName }}</div>
+                    @if (model.isDefault) {
+                      <div class="text-xs text-gray-500 dark:text-gray-400">Default</div>
+                    }
+                    <div class="text-xs text-gray-500 dark:text-gray-400" [class.truncate]="!model.description">{{ model.description || model.providerName }}</div>
                   </div>
 
                   @if (isSelected(model)) {
@@ -111,7 +114,7 @@ import { ManagedModel } from '../../admin/manage-models/models/managed-model.mod
     </div>
   `,
   styles: `
-@import "tailwindcss";
+@reference "../../../styles.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
