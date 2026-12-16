@@ -1,4 +1,4 @@
-import { Component, signal, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, signal, computed, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -83,7 +83,8 @@ interface AuthProviderPublicListResponse {
 
             <!-- Login buttons -->
             <div class="w-full flex flex-col gap-3">
-              <!-- Primary Cognito login button -->
+              <!-- Cognito login: hidden unless ?local=1 or no SSO provider is available -->
+              @if (showCognito()) {
               <button
                 type="button"
                 (click)="handleCognitoLogin()"
@@ -100,11 +101,12 @@ interface AuthProviderPublicListResponse {
                   <span>Sign in with Cognito</span>
                 }
               </button>
+              }
 
               <!-- Federated providers section -->
               @if (providers().length > 0) {
                 <!-- Divider -->
-                <div class="relative my-2">
+                <div class="relative my-2" [class.hidden]="!showCognito()">
                   <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-gray-300/60 dark:border-white/10"></div>
                   </div>
@@ -119,8 +121,8 @@ interface AuthProviderPublicListResponse {
                     (click)="handleProviderLogin(provider)"
                     [disabled]="isLoading()"
                     class="w-full px-4 py-3 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-3 disabled:opacity-60"
-                    [style.background-color]="provider.button_color || '#2563eb'"
-                    [style.--hover-bg]="provider.button_color ? adjustBrightness(provider.button_color, -15) : '#1d4ed8'"
+                    [style.background-color]="provider.button_color || 'var(--color-blue-600)'"
+                    [style.--hover-bg]="provider.button_color ? adjustBrightness(provider.button_color, -15) : 'var(--color-blue-700)'"
                   >
                     @if (isLoading() && activeProviderId() === provider.provider_id) {
                       <div class="size-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -172,6 +174,13 @@ export class LoginPage implements OnInit, OnDestroy {
   providers = signal<AuthProviderPublicInfo[]>([]);
   providersLoading = signal(true);
   activeProviderId = signal<string | null>(null);
+  // SSO is the only user-facing option. Cognito stays reachable for admin
+  // break-glass via /auth/login?local=1, and when no SSO provider loads.
+  showCognito = computed(
+    () =>
+      this.route.snapshot.queryParamMap.get('local') === '1' ||
+      (!this.providersLoading() && this.providers().length === 0),
+  );
 
   ngOnInit(): void {
     // If the BFF round-tripped an already-authenticated user back to /auth/login

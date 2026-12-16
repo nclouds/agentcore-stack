@@ -181,7 +181,7 @@ const URL_PATTERN = /^https?:\/\/.+/i;
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     .markdown-body ::ng-deep a {

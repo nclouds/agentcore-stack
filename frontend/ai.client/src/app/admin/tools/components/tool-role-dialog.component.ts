@@ -162,7 +162,7 @@ export type ToolRoleDialogResult = string[] | undefined;
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
 

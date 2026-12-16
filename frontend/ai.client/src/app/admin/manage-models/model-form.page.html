@@ -165,6 +165,24 @@
             </div>
           }
 
+          <!-- User-facing description -->
+          <div>
+            <label for="description" class="block text-sm/6 font-medium text-gray-700 dark:text-gray-300">
+              Picker Description
+            </label>
+            <input
+              type="text"
+              id="description"
+              formControlName="description"
+              maxlength="200"
+              placeholder="e.g. Fast responses for everyday questions, writing, and general tasks."
+              class="mt-1 block w-full rounded-2xl border border-gray-300 bg-white px-3 py-2 text-sm/6 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            />
+            <p class="mt-1 text-xs/5 text-gray-500 dark:text-gray-400">
+              Shown to users under the Model Name in the model picker. Leave blank to show the provider name.
+            </p>
+          </div>
+
           <!-- Knowledge Cutoff Date -->
           <div>
             <label for="knowledgeCutoffDate" class="block text-sm/6 font-medium text-gray-700 dark:text-gray-300">

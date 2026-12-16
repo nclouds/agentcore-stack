@@ -275,7 +275,7 @@ const MAX_SELECTION = 20;
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
   `,

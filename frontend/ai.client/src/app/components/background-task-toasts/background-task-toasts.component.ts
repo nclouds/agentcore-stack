@@ -90,7 +90,7 @@ import { BackgroundTask, BackgroundTaskService } from '../../services/background
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     .bg-toast-enter {

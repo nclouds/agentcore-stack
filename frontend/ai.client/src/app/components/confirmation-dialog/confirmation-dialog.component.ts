@@ -139,7 +139,7 @@ export interface ConfirmationDialogData {
     </div>
   `,
   styles: `
-    @import "tailwindcss";
+    @reference "../../../styles.css";
 
     @custom-variant dark (&:where(.dark, .dark *));
 

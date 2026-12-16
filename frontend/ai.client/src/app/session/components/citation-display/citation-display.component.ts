@@ -122,7 +122,7 @@ import { DocumentService } from '../../../assistants/services/document.service';
     }
   `,
   styles: `
-    @import 'tailwindcss';
+    @reference "../../../../styles.css";
     @custom-variant dark (&:where(.dark, .dark *));
 
     :host {
