@@ -16,7 +16,7 @@ test.describe('Login Page', () => {
     await expect(logo).toBeVisible();
   });
 
-  test('should always show the Cognito sign-in button', async ({ page }) => {
+  test('should fall back to the Cognito sign-in button when no SSO provider exists', async ({ page }) => {
     // Mock empty federated providers
     await page.route('**/auth/providers', (route) =>
       route.fulfill({ json: { providers: [] } })
@@ -27,13 +27,12 @@ test.describe('Login Page', () => {
     // Should show the Sign In heading
     await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
 
-    // Primary Cognito button should always be present
+    // With no SSO provider, Cognito is the only way in
     await expect(page.getByRole('button', { name: 'Sign in with Cognito' })).toBeVisible();
   });
 
-  test('should show federated provider buttons when providers exist', async ({ page }) => {
-    // Mock providers response with federated providers
-    await page.route('**/auth/providers', (route) =>
+  const mockProviders = (page: import('@playwright/test').Page) =>
+    page.route('**/auth/providers', (route) =>
       route.fulfill({
         json: {
           providers: [
@@ -52,16 +51,27 @@ test.describe('Login Page', () => {
       })
     );
 
-    await page.goto('/auth/login');
+  test('should show only SSO provider buttons when providers exist', async ({ page }) => {
+    await mockProviders(page);
 
-    // Primary Cognito button should still be present
-    await expect(page.getByRole('button', { name: 'Sign in with Cognito' })).toBeVisible();
+    await page.goto('/auth/login');
 
     // Federated provider buttons should appear
     await expect(page.getByRole('button', { name: 'Sign in with Test IdP' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in with Another IdP' })).toBeVisible();
-    
-    // "or continue with" divider should be visible
+
+    // Cognito and its divider are hidden: SSO is the only user-facing option
+    await expect(page.getByRole('button', { name: 'Sign in with Cognito' })).toBeHidden();
+    await expect(page.getByText('or continue with')).toBeHidden();
+  });
+
+  test('should keep Cognito reachable via ?local=1 for admin break-glass', async ({ page }) => {
+    await mockProviders(page);
+
+    await page.goto('/auth/login?local=1');
+
+    await expect(page.getByRole('button', { name: 'Sign in with Cognito' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in with Test IdP' })).toBeVisible();
     await expect(page.getByText('or continue with')).toBeVisible();
   });
 
